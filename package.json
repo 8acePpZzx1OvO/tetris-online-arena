@@ -1,0 +1,12 @@
+{
+  "name": "tetris-online-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "在线俄罗斯方块双人对战平台",
+  "scripts": {
+    "server": "node server/server.js"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.1"
+  }
+}

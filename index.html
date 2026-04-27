@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>在线俄罗斯方块对战平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="min-h-screen flex flex-col">
+    <header class="border-b border-cyan-800/50 bg-slate-900/90 backdrop-blur">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <h1 class="text-xl md:text-2xl font-bold text-cyan-300">Tetris Online Arena</h1>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 py-5">
+      <section id="view-home" class="view active">
+        <div class="home-layout panel p-4 md:p-5">
+          <div class="home-left-media">
+            <img src="./assets/home-tetris.jpg" alt="俄罗斯方块主题主页图" class="home-cover" />
+          </div>
+          <div class="home-right-menu">
+            <p class="home-subtitle">俄罗斯方块在线对战平台</p>
+            <button id="quick-versus" class="home-menu-btn">同屏双人对战</button>
+            <button id="quick-online" class="home-menu-btn">在线房间对战</button>
+            <button id="quick-ai" class="home-menu-btn">AI 人机挑战</button>
+            <button id="quick-settings" class="home-menu-btn">游戏设置</button>
+            <div class="home-desc">
+              <h3>键位说明</h3>
+              <p>← 左移 / → 右移 / ↓ 软下落 / ↑ 旋转</p>
+              <p>空格：硬落地，P：暂停，R：重新开始</p>
+            </div>
+            <div class="home-login">
+              <h3>昵称登录</h3>
+              <div class="home-login-row">
+                <input id="nickname-input" class="input flex-1" placeholder="输入昵称（游客可直接开始）" maxlength="16" />
+                <button id="save-nickname" class="btn-secondary">保存</button>
+              </div>
+              <p>当前玩家：<span id="current-nickname">游客</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-versus" class="view">
+        <div class="grid lg:grid-cols-[1fr_290px] gap-4">
+          <div class="panel p-3">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="text-lg font-semibold text-cyan-200">双人对战</h2>
+              <div class="flex gap-2">
+                <button class="btn-secondary nav-btn" data-view="home">首页</button>
+                <button id="start-versus" class="btn-primary">开始</button>
+                <button id="pause-versus" class="btn-secondary">暂停</button>
+                <button id="restart-versus" class="btn-secondary">重开</button>
+              </div>
+            </div>
+            <div id="countdown-versus" class="countdown hidden"></div>
+            <div class="grid md:grid-cols-2 gap-3">
+              <div class="board-wrap">
+                <canvas id="board-p1" width="300" height="600" class="board"></canvas>
+                <div id="overlay-p1" class="board-overlay hidden">游戏结束</div>
+              </div>
+              <div class="board-wrap">
+                <canvas id="board-p2" width="300" height="600" class="board"></canvas>
+                <div id="overlay-p2" class="board-overlay hidden">游戏结束</div>
+              </div>
+            </div>
+          </div>
+          <aside class="panel p-3 space-y-3">
+            <div>
+              <h3 class="side-title">玩家 1</h3>
+              <p id="p1-stats" class="stat-text">分数 0 | 等级 1 | 消除 0</p>
+            </div>
+            <div>
+              <h3 class="side-title">玩家 2</h3>
+              <p id="p2-stats" class="stat-text">分数 0 | 等级 1 | 消除 0</p>
+            </div>
+            <div>
+              <h3 class="side-title">状态</h3>
+              <p id="versus-status" class="stat-text">等待开始</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="view-online" class="view">
+        <div class="grid lg:grid-cols-[1fr_290px] gap-4">
+          <div class="panel p-3">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="text-lg font-semibold text-cyan-200">玩家对战</h2>
+              <div class="flex gap-2 items-center">
+                <button class="btn-secondary nav-btn" data-view="home">首页</button>
+                <button id="surrender-online" class="btn-secondary">投降</button>
+              </div>
+            </div>
+            <div id="countdown-online" class="countdown hidden"></div>
+            <div class="grid md:grid-cols-2 gap-3">
+              <div class="board-wrap">
+                <canvas id="board-online-human" width="300" height="600" class="board"></canvas>
+                <div id="overlay-online-human" class="board-overlay hidden">游戏结束</div>
+              </div>
+              <div class="board-wrap">
+                <canvas id="board-online-peer" width="300" height="600" class="board"></canvas>
+                <div id="overlay-online-peer" class="board-overlay hidden">游戏结束</div>
+              </div>
+            </div>
+          </div>
+          <aside class="panel p-3 space-y-3">
+            <div><h3 class="side-title">你</h3><p id="online-human-stats" class="stat-text">分数 0 | 等级 1 | 消除 0</p></div>
+            <div><h3 class="side-title">对手</h3><p id="online-peer-stats" class="stat-text">分数 0 | 等级 1 | 消除 0</p></div>
+            <div><h3 class="side-title">状态</h3><p id="online-status" class="stat-text">等待开始</p></div>
+            <div>
+              <h3 class="side-title">在线房间（Socket.io）</h3>
+              <div class="space-y-2">
+                <input id="server-url-input" class="input w-full" placeholder="联机服务器地址（例如 https://xxx.onrender.com）" />
+                <button id="save-server-url" class="btn-secondary w-full">保存服务器地址</button>
+                <input id="room-id-input" class="input w-full" placeholder="输入房间号" />
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="create-room" class="btn-secondary">创建房间</button>
+                  <button id="join-room" class="btn-secondary">加入房间</button>
+                </div>
+                <p id="room-status" class="text-xs text-slate-400">未连接服务端</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="view-ai" class="view">
+        <div class="grid lg:grid-cols-[1fr_290px] gap-4">
+          <div class="panel p-3">
+            <div class="flex justify-between items-center mb-3">
+              <h2 id="ai-panel-title" class="text-lg font-semibold text-cyan-200">AI 人机对战</h2>
+              <div class="flex gap-2 items-center">
+                <button class="btn-secondary nav-btn" data-view="home">首页</button>
+                <div id="ai-level-wrap">
+                  <select id="ai-level" class="input">
+                    <option value="easy">简单</option>
+                    <option value="medium" selected>中等</option>
+                    <option value="hard">困难</option>
+                    <option value="hell">地狱</option>
+                  </select>
+                </div>
+                <button id="start-ai" class="btn-primary">开始</button>
+                <button id="pause-ai" class="btn-secondary">暂停</button>
+                <button id="restart-ai" class="btn-secondary">重开</button>
+              </div>
+            </div>
+            <div id="countdown-ai" class="countdown hidden"></div>
+            <div class="grid md:grid-cols-2 gap-3">
+              <div class="board-wrap">
+                <canvas id="board-human" width="300" height="600" class="board"></canvas>
+                <div id="overlay-human" class="board-overlay hidden">游戏结束</div>
+              </div>
+              <div class="board-wrap">
+                <canvas id="board-ai" width="300" height="600" class="board"></canvas>
+                <div id="overlay-ai" class="board-overlay hidden">游戏结束</div>
+              </div>
+            </div>
+          </div>
+          <aside class="panel p-3 space-y-3">
+            <div><h3 class="side-title">你</h3><p id="human-stats" class="stat-text">分数 0 | 等级 1 | 消除 0</p></div>
+            <div><h3 class="side-title">AI</h3><p id="ai-stats" class="stat-text">分数 0 | 等级 1 | 消除 0</p></div>
+            <div><h3 class="side-title">状态</h3><p id="ai-status" class="stat-text">等待开始</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <div class="panel p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-cyan-200">设置</h2>
+            <button class="btn-secondary nav-btn" data-view="home">首页</button>
+          </div>
+          <label class="flex items-center gap-2">
+            <input type="checkbox" id="setting-sound" />
+            <span>音效开关</span>
+          </label>
+          <label class="flex items-center gap-2">
+            <span>总音量：</span>
+            <input id="setting-master-volume" type="range" min="0" max="100" value="70" class="slider flex-1" />
+            <span id="setting-master-volume-value" class="text-slate-300 w-12 text-right">70</span>
+          </label>
+          <label class="flex items-center gap-2">
+            <span>背景音乐：</span>
+            <input id="setting-bgm-volume" type="range" min="0" max="100" value="70" class="slider flex-1" />
+            <span id="setting-bgm-volume-value" class="text-slate-300 w-12 text-right">70</span>
+          </label>
+          <label class="flex items-center gap-2">
+            <span>主题：</span>
+            <select id="setting-theme" class="input">
+              <option value="neon">霓虹蓝</option>
+              <option value="black">黑色</option>
+              <option value="purple">深紫</option>
+              <option value="green">墨绿</option>
+              <option value="red">暗红</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-2">
+            <span>初始速度：</span>
+            <input id="setting-speed" type="number" min="1" max="20" value="1" class="input w-24" />
+          </label>
+          <label class="flex items-center gap-2">
+            <span>棋盘大小：</span>
+            <select id="setting-board-size" class="input">
+              <option value="small">小 16×8</option>
+              <option value="medium" selected>中 20×10</option>
+              <option value="large">大 28×14</option>
+            </select>
+          </label>
+          <button id="save-settings" class="btn-primary">保存设置</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-cyan-900/50 py-3 text-center text-xs text-slate-400">
+      © 2026 Tetris Online Arena | Canvas + Vanilla JS + Socket.io
+    </footer>
+  </div>
+
+  <div id="result-modal" class="modal-mask hidden">
+    <div class="modal-card">
+      <p id="result-countdown" class="text-sm text-cyan-300">窗口剩余 20 秒</p>
+      <h3 id="result-title" class="text-xl font-semibold text-cyan-200">对局结束</h3>
+      <p id="result-detail" class="text-slate-300 mt-2">胜负结果</p>
+      <div class="mt-5 flex justify-center gap-3">
+        <button id="result-replay" class="btn-primary">再来一局</button>
+        <button id="result-home" class="btn-secondary">返回大厅</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pause-modal" class="modal-mask hidden">
+    <div class="modal-card">
+      <h3 class="text-xl font-semibold text-cyan-200">游戏暂停</h3>
+      <p class="text-slate-300 mt-2">请选择下一步操作</p>
+      <div class="mt-5 flex justify-center gap-3">
+        <button id="pause-home" class="btn-secondary">返回主页</button>
+        <button id="pause-continue" class="btn-primary">继续游戏</button>
+      </div>
+    </div>
+  </div>
+  <div id="settings-toast" class="settings-toast hidden">保存成功</div>
+
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script>
+    window.TETRIS_SERVER_URL =
+      window.TETRIS_SERVER_URL ||
+      localStorage.getItem("tetris:server-url") ||
+      "http://localhost:3000";
+  </script>
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/tetris-core.js"></script>
+  <script src="./js/ai.js"></script>
+  <script src="./js/network.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
